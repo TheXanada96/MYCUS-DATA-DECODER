@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MYCUS DATA DECODER // CRYPTO TERMINAL</title>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --term-green: #33ff00;
+            --term-dim: #1a8000;
+            --term-red: #ff3333;
+            --term-yellow: #ffff33;
+            --term-cyan: #00ffff;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--term-green) var(--bg-color); }
+
+        ::-webkit-scrollbar { width: 12px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); border-left: 1px solid var(--term-dim); }
+        ::-webkit-scrollbar-thumb { background: var(--term-green); border: 2px solid var(--bg-color); }
+        
+        body {
+            font-family: 'VT323', monospace;
+            background-color: var(--bg-color);
+            color: var(--term-green);
+            padding: 20px;
+            min-height: 100vh;
+            text-shadow: 0 0 4px var(--term-dim);
+            font-size: 1.3rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* EFFETTO CRT */
+        body::before {
+            content: " "; display: block; position: fixed; top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 999; background-size: 100% 2px, 3px 100%; pointer-events: none;
+        }
+
+        .container {
+            max-width: 1000px; margin: 0 auto;
+            border: 2px solid var(--term-green); padding: 20px;
+            box-shadow: 0 0 20px var(--term-dim), inset 0 0 20px var(--term-dim);
+            background: rgba(0, 20, 0, 0.9);
+            position: relative; z-index: 1;
+        }
+        
+        header { text-align: center; border-bottom: 2px dashed var(--term-green); padding-bottom: 20px; margin-bottom: 20px; }
+
+        .pixel-logo {
+            max-width: 150px; image-rendering: pixelated;
+            filter: drop-shadow(0 0 5px var(--term-green)) grayscale(20%) sepia(100%) hue-rotate(50deg) saturate(300%);
+            transition: filter 0.3s;
+        }
+        .pixel-logo:hover { filter: none; }
+        
+        h1 { font-size: 2.5rem; text-transform: uppercase; letter-spacing: 3px; animation: blink 3s infinite; }
+        
+        /* AREE DI TESTO */
+        .io-area { margin-bottom: 20px; position: relative; }
+        .io-label { background: var(--term-green); color: black; padding: 2px 8px; font-weight: bold; position: absolute; top: -12px; left: 10px; }
+        
+        textarea {
+            width: 100%; height: 150px;
+            background: #000; color: var(--term-green);
+            border: 1px solid var(--term-dim);
+            font-family: 'VT323', monospace; font-size: 1.4rem;
+            padding: 15px; resize: vertical; outline: none;
+            box-shadow: inset 0 0 10px #000;
+        }
+        textarea:focus { border-color: var(--term-cyan); box-shadow: 0 0 10px var(--term-dim); }
+
+        /* GRIGLIA BOTTONI */
+        .controls-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 20px 0;
+        }
+        
+        button {
+            background: rgba(0, 20, 0, 0.5); color: var(--term-green);
+            border: 1px solid var(--term-green); padding: 10px;
+            font-family: 'VT323', monospace; font-size: 1.2rem;
+            cursor: pointer; text-transform: uppercase;
+            transition: all 0.1s; position: relative; overflow: hidden;
+        }
+        button:hover { background: var(--term-green); color: black; box-shadow: 0 0 15px var(--term-green); }
+        button:active { transform: translateY(2px); }
+
+        .btn-action { border-color: var(--term-cyan); color: var(--term-cyan); }
+        .btn-action:hover { background: var(--term-cyan); color: black; box-shadow: 0 0 15px var(--term-cyan); }
+        
+        .btn-danger { border-color: var(--term-red); color: var(--term-red); }
+        .btn-danger:hover { background: var(--term-red); color: white; box-shadow: 0 0 15px var(--term-red); }
+
+        footer { margin-top: 20px; text-align: center; border-top: 1px dashed var(--term-dim); padding-top: 10px; font-size: 0.9rem; color: var(--term-dim); }
+
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <a href="https://mycus.altervista.org/" target="_blank">
+            <img src="https://mycus.altervista.org/wp-content/uploads/2022/02/cropped-logo-500.png" alt="MYCUS Logo" class="pixel-logo">
+        </a>
+        <h1>MYCUS DATA DECODER</h1>
+        <p style="color: var(--term-cyan)">> ENCRYPTION & TRANSLATION UNIT v1.0</p>
+    </header>
+
+    <div class="io-area">
+        <span class="io-label">INPUT STREAM</span>
+        <textarea id="inputText" placeholder="> WAITING FOR DATA INPUT..." spellcheck="false"></textarea>
+    </div>
+
+    <div class="controls-grid">
+        <button onclick="transform('upper')">UPPERCASE</button>
+        <button onclick="transform('lower')">lowercase</button>
+        <button onclick="transform('capitalize')">Capitalize</button>
+        <button onclick="transform('invertCase')">iNVERT cASE</button>
+        <button onclick="transform('reverse')">esreveR</button>
+        
+        <button onclick="transform('binary')" class="btn-action">TO BINARY</button>
+        <button onclick="transform('hex')" class="btn-action">TO HEX</button>
+        <button onclick="transform('morse')" class="btn-action">TO MORSE</button>
+        <button onclick="transform('base64')" class="btn-action">TO BASE64</button>
+        <button onclick="transform('fromBase64')" class="btn-action">FROM BASE64</button>
+
+        <button onclick="copyOutput()" style="border-color: var(--term-yellow); color: var(--term-yellow)">[ COPY ]</button>
+        <button onclick="clearAll()" class="btn-danger">[ CLEAR ]</button>
+    </div>
+
+    <div class="io-area">
+        <span class="io-label" style="background: var(--term-cyan)">PROCESSED DATA</span>
+        <textarea id="outputText" placeholder="> OUTPUT WILL APPEAR HERE..." readonly></textarea>
+    </div>
+
+    <footer>
+        <p>MYCUS GROUP. // SECURE DATA TERMINAL // NO LOGS KEPT</p>
+    </footer>
+</div>
+
+<script>
+    // ==========================================
+    // 1. DIZIONARIO MORSE
+    // ==========================================
+    const morseCode = {
+        'A': '.-', 'B': '-...', 'C': '-.-.', 'D': '-..', 'E': '.', 'F': '..-.',
+        'G': '--.', 'H': '....', 'I': '..', 'J': '.---', 'K': '-.-', 'L': '.-..',
+        'M': '--', 'N': '-.', 'O': '---', 'P': '.--.', 'Q': '--.-', 'R': '.-.',
+        'S': '...', 'T': '-', 'U': '..-', 'V': '...-', 'W': '.--', 'X': '-..-',
+        'Y': '-.--', 'Z': '--..', '0': '-----', '1': '.----', '2': '..---',
+        '3': '...--', '4': '....-', '5': '.....', '6': '-....', '7': '--...',
+        '8': '---..', '9': '----.', ' ': '/'
+    };
+
+    // ==========================================
+    // 2. MOTORE AUDIO (Stesso del sistema precedente)
+    // ==========================================
+    const audioSys = {
+        ctx: null,
+        init() {
+            if (!this.ctx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                this.ctx = new AudioContext();
+            }
+            if (this.ctx.state === 'suspended') this.ctx.resume();
+        },
+        tone(freq, type, dur) {
+            if (!this.ctx) this.init();
+            const o = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            o.type = type;
+            o.frequency.setValueAtTime(freq, this.ctx.currentTime);
+            g.gain.setValueAtTime(0.05, this.ctx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+            o.connect(g); g.connect(this.ctx.destination);
+            o.start(); o.stop(this.ctx.currentTime + dur);
+        },
+        playProcess() { 
+            // Suono "Calcolo dati"
+            this.tone(800, 'square', 0.05);
+            setTimeout(() => this.tone(1200, 'square', 0.05), 50);
+            setTimeout(() => this.tone(600, 'square', 0.1), 100);
+        },
+        playError() { this.tone(150, 'sawtooth', 0.3); },
+        playClick() { this.tone(600, 'triangle', 0.03); }
+    };
+
+    // ==========================================
+    // 3. LOGICA DI CONVERSIONE
+    // ==========================================
+    function transform(type) {
+        audioSys.init();
+        audioSys.playClick();
+        
+        const input = document.getElementById('inputText').value;
+        const outputField = document.getElementById('outputText');
+        
+        if (!input) {
+            outputField.value = "> ERROR: NO INPUT DATA DETECTED.";
+            audioSys.playError();
+            return;
+        }
+
+        let result = '';
+
+        try {
+            switch(type) {
+                case 'upper':
+                    result = input.toUpperCase();
+                    break;
+                case 'lower':
+                    result = input.toLowerCase();
+                    break;
+                case 'capitalize':
+                    result = input.toLowerCase().split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+                    break;
+                case 'invertCase':
+                    result = input.split('').map(c => 
+                        c === c.toUpperCase() ? c.toLowerCase() : c.toUpperCase()
+                    ).join('');
+                    break;
+                case 'reverse':
+                    result = input.split('').reverse().join('');
+                    break;
+                case 'binary':
+                    result = input.split('').map(c => 
+                        c.charCodeAt(0).toString(2).padStart(8, '0')
+                    ).join(' ');
+                    break;
+                case 'hex':
+                    result = input.split('').map(c => 
+                        '0x' + c.charCodeAt(0).toString(16).toUpperCase()
+                    ).join(' ');
+                    break;
+                case 'morse':
+                    result = input.toUpperCase().split('').map(c => morseCode[c] || c).join(' ');
+                    break;
+                case 'base64':
+                    result = btoa(input);
+                    break;
+                case 'fromBase64':
+                    result = atob(input);
+                    break;
+            }
+            
+            outputField.value = result;
+            audioSys.playProcess(); // Suono di successo elaborazione
+            
+        } catch (e) {
+            outputField.value = "> SYSTEM ERROR: INVALID FORMAT FOR CONVERSION.";
+            audioSys.playError();
+        }
+    }
+
+    function copyOutput() {
+        audioSys.init();
+        const text = document.getElementById('outputText');
+        text.select();
+        document.execCommand('copy');
+        audioSys.tone(1500, 'sine', 0.1); // Suono "Pling"
+        alert("> DATA COPIED TO CLIPBOARD");
+    }
+
+    function clearAll() {
+        audioSys.init();
+        document.getElementById('inputText').value = '';
+        document.getElementById('outputText').value = '';
+        audioSys.tone(300, 'sawtooth', 0.2); // Suono cancellazione
+    }
+
+    // Attiva audio al primo click
+    document.body.addEventListener('click', () => audioSys.init(), { once: true });
+
+</script>
+
+</body>
+</html>
